@@ -1,9 +1,10 @@
+# Target OS: Windows (PowerShell)
 param(
     [ValidateSet("global", "project")]
     [string]$Mode = "global"
 )
 
-$PluginDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+$PluginDir = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 
 if ($Mode -eq "project") {
     $ConfigDir = Join-Path (Get-Location) ".opencode"

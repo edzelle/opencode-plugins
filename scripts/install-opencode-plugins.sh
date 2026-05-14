@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
+# Target OS: macOS / Linux
 set -euo pipefail
 
-PLUGIN_DIR="$(cd "$(dirname "$0")" && pwd)"
+PLUGIN_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 MODE="${1:-global}"
 
 case "$MODE" in
