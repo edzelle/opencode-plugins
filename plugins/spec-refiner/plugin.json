@@ -1,0 +1,6 @@
+{
+  "name": "spec-refiner",
+  "description": "Feature spec refinement: asks clarifying questions, captures precise requirements, writes spec.md artifact",
+  "version": "0.1.0",
+  "main": "src/index.ts"
+}

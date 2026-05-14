@@ -1,0 +1,6 @@
+{
+  "name": "build-workflow",
+  "description": "Sequential build orchestrator: refine feature spec, then TDD implement. Chains spec-refiner and tdd-workflow plugins.",
+  "version": "0.1.0",
+  "main": "src/index.ts"
+}

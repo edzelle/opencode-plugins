@@ -1,0 +1,10 @@
+{
+  "name": "spec-refiner",
+  "version": "0.1.0",
+  "description": "Feature spec refinement plugin for OpenCode: clarifies ambiguous requirements before implementation",
+  "type": "module",
+  "main": "src/index.ts",
+  "dependencies": {
+    "@opencode-ai/plugin": "latest"
+  }
+}

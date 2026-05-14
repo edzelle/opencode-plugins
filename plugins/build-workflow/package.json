@@ -1,0 +1,10 @@
+{
+  "name": "build-workflow",
+  "version": "0.1.0",
+  "description": "Build workflow orchestrator: refine spec -> TDD implementation. Chains spec-refiner and tdd-workflow plugins sequentially.",
+  "type": "module",
+  "main": "src/index.ts",
+  "dependencies": {
+    "@opencode-ai/plugin": "latest"
+  }
+}
