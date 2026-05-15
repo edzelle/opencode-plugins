@@ -1,0 +1,6 @@
+{
+  "name": "pr-agent",
+  "description": "Creates a draft GitHub PR for completed TDD implementation. Commits spec + implementation, pushes a feature branch, and opens a draft PR with an auto-generated label.",
+  "version": "0.1.0",
+  "main": "src/index.ts"
+}

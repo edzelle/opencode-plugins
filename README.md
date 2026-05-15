@@ -1,6 +1,6 @@
 # OpenCode TDD Plugins
 
-A suite of three modular OpenCode plugins for test-driven development: **spec-refiner**, **tdd-workflow**, and **build-workflow**. Use them independently or chain them together for a complete feature-delivery pipeline.
+A suite of four modular OpenCode plugins for test-driven development: **spec-refiner**, **tdd-workflow**, **build-workflow**, and **pr-agent**. Use them independently or chain them together for a complete feature-delivery pipeline.
 
 ## Installation
 
@@ -66,7 +66,7 @@ Orchestrates a full TDD cycle: coverage analysis → RED (failing tests) → GRE
 
 ## Plugin: build-workflow
 
-Chains spec-refiner and tdd-workflow sequentially: refines a specification, then implements it via TDD.
+Chains spec-refiner and tdd-workflow sequentially: refines a specification, then implements it via TDD. On success, optionally spawns pr-agent to create a draft GitHub PR.
 
 **Command:** `/build`
 
@@ -77,6 +77,38 @@ Chains spec-refiner and tdd-workflow sequentially: refines a specification, then
 # Reference an existing spec — skips refinement
 /build specs/2026-05-14_001_char-freq.md
 ```
+
+---
+
+## Plugin: pr-agent
+
+Creates a draft GitHub Pull Request from local changes. Auto-detects changed files from git history (no file list required). Commits them to a feature branch (`feat/<name>`), pushes to GitHub, and opens a draft PR with the `automatically-generated` label.
+
+**Command:** `/pr`
+
+```bash
+# Simple usage — detects changes from git automatically
+/pr my-feature-name
+
+# With optional spec context for richer PR body
+/pr Spec path: specs/2026-05-14_001_char-freq.md Feature name: char-freq
+```
+
+**Integration:** Spawned automatically by `/build` after a successful TDD cycle (with user confirmation).
+
+**Authentication (one of the following):**
+
+1. **OAuth device flow (recommended):** Set `GITHUB_CLIENT_ID` to your GitHub OAuth App's Client ID (create one at https://github.com/settings/developers — no callback URL needed for device flow). The tool will open a browser prompt on first use and cache the token.
+
+2. **Personal access token:** Set `GITHUB_TOKEN` with `repo` and `pull-requests` scopes.
+
+**Workflow:**
+1. Validates git remote and determines the feature name
+2. Auto-detects changed files from `git status` and git history
+3. Creates feature branch `feat/<feature-name>`
+4. Stages all detected changed files (plus spec file if available)
+5. Presents the planned commit and asks for user confirmation
+6. On confirmation: commits, pushes, and creates a draft PR
 
 ---
 
@@ -151,28 +183,40 @@ Refactorer cleans up code structure. Final test run confirms everything passes.
 ## Architecture
 
 ```
-                    ┌──────────────────┐
-                    │   build-workflow  │  (orchestrator)
-                    │  /build command   │
-                    └──────┬───────┬────┘
-                           │       │
-                    ┌──────┘       └──────┐
-                    ▼                     ▼
-           ┌──────────────────┐  ┌──────────────────┐
-           │   spec-refiner    │  │   tdd-workflow    │
-           │  /refine command  │  │   /tdd command    │
-           │                   │  │                   │
-           │  Writes specs/    │  │  Agents:          │
-           │  *.md files       │  │  test-writer      │
-           └──────────────────┘  │  test-reviewer     │
-                                 │  implementer       │
-                                 │  refactorer        │
-                                 │                   │
-                                 │  Tools:           │
-                                 │  run-tests        │
-                                 │  parse-failures   │
-                                 │  evaluate-progress│
-                                 │  validate-red     │
-                                 │  checkpoint       │
-                                 └──────────────────┘
+                    ┌─────────────────────────┐
+                    │      build-workflow      │  (orchestrator)
+                    │     /build command       │
+                    └──────┬──────────┬────────┘
+                           │          │
+                    ┌──────┘          └──────────┐
+                    ▼                             ▼
+           ┌──────────────────┐       ┌──────────────────────┐
+           │   spec-refiner    │       │    tdd-workflow      │
+           │  /refine command  │       │    /tdd command      │
+           │                   │       │                      │
+           │  Writes specs/    │       │  Agents:             │
+           │  *.md files       │       │  test-writer         │
+           └──────────────────┘       │  test-reviewer        │
+                                      │  implementer          │
+                                      │  refactorer           │
+                                      │                      │
+                                      │  Tools:              │
+                                      │  run-tests           │
+                                      │  parse-failures      │
+                                      │  evaluate-progress   │
+                                      │  validate-red        │
+                                      │  checkpoint          │
+                                      └──────────┬───────────┘
+                                                 │ (on SUCCESS)
+                                                 ▼
+                                      ┌──────────────────────┐
+                                      │      pr-agent         │
+                                      │     /pr command       │
+                                      │                      │
+                                      │  Commits spec + code │
+                                      │  Pushes feature br.  │
+                                      │  Creates draft PR    │
+                                      │  Auto-generates      │
+                                      │  label               │
+                                      └──────────────────────┘
 ```
