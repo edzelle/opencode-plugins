@@ -68,13 +68,17 @@ echo Cleaning up empty directories...
 
 for %%d in ("%CONFIG_DIR%\skills\tdd-workflow" "%CONFIG_DIR%\skills" "%CONFIG_DIR%\tools" "%CONFIG_DIR%\commands" "%CONFIG_DIR%\agents") do (
     if exist "%%~d" (
-        dir "%%~d" /b >nul 2>nul || (
+        set "empty=1"
+        for /f %%e in ('dir "%%~d" /b /a 2^>nul') do set "empty=0"
+        if !empty!==1 (
             rmdir "%%~d" 2>nul && echo   - %%~nxd
         )
     )
 )
 
-dir "%CONFIG_DIR%" /b >nul 2>nul || (
+set "empty=1"
+for /f %%e in ('dir "%CONFIG_DIR%" /b /a 2^>nul') do set "empty=0"
+if !empty!==1 (
     rmdir "%CONFIG_DIR%" 2>nul && echo   - %CONFIG_DIR%
 )
 

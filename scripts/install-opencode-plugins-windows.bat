@@ -81,5 +81,5 @@ if exist "%CONFIG_DIR%\tools\*.ts" (
     )
 )
 
-echo Done! opencode plugins installed to %CONFIG_DIR%
+echo Done. opencode plugins installed to %CONFIG_DIR%
 exit /b 0
