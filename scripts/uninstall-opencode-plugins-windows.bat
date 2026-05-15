@@ -4,7 +4,7 @@ setlocal enabledelayedexpansion
 REM Target OS: Windows (cmd.exe)
 REM Uninstall script for opencode plugins
 
-set "PLUGIN_DIR=%~dp0.."
+pushd "%~dp0.." && set "PLUGIN_DIR=!CD!" && popd
 
 set "MODE=global"
 set "FORCE="
@@ -39,7 +39,9 @@ echo.
 echo Removing plugin files...
 
 del /f /q "%CONFIG_DIR%\agents\spec-refiner.md" 2>nul && echo   - agents\spec-refiner.md || (echo   ERROR: agents\spec-refiner.md & set HAD_ERROR=1)
+del /f /q "%CONFIG_DIR%\agents\pr-agent.md" 2>nul && echo   - agents\pr-agent.md || (echo   ERROR: agents\pr-agent.md & set HAD_ERROR=1)
 del /f /q "%CONFIG_DIR%\commands\refine.md" 2>nul && echo   - commands\refine.md || (echo   ERROR: commands\refine.md & set HAD_ERROR=1)
+del /f /q "%CONFIG_DIR%\commands\pr.md" 2>nul && echo   - commands\pr.md || (echo   ERROR: commands\pr.md & set HAD_ERROR=1)
 del /f /q "%CONFIG_DIR%\commands\tdd.md" 2>nul && echo   - commands\tdd.md || (echo   ERROR: commands\tdd.md & set HAD_ERROR=1)
 del /f /q "%CONFIG_DIR%\commands\build.md" 2>nul && echo   - commands\build.md || (echo   ERROR: commands\build.md & set HAD_ERROR=1)
 del /f /q "%CONFIG_DIR%\agents\implementer.md" 2>nul && echo   - agents\implementer.md || (echo   ERROR: agents\implementer.md & set HAD_ERROR=1)

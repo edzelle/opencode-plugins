@@ -44,11 +44,27 @@ cp "$PLUGIN_DIR/plugins/tdd-workflow/assets/agents/test-writer.md" "$CONFIG_DIR/
 mkdir -p "$CONFIG_DIR/skills/tdd-workflow"
 cp "$PLUGIN_DIR/plugins/tdd-workflow/assets/skills/tdd-workflow/SKILL.md" "$CONFIG_DIR/skills/tdd-workflow/"
 
+cp "$PLUGIN_DIR/plugins/pr-agent/assets/agents/pr-agent.md" "$CONFIG_DIR/agents/"
+cp "$PLUGIN_DIR/plugins/pr-agent/assets/commands/pr.md" "$CONFIG_DIR/commands/"
+cp "$PLUGIN_DIR/plugins/pr-agent/assets/tools"/*.ts "$CONFIG_DIR/tools/"
+
 cp "$PLUGIN_DIR/plugins/tdd-workflow/assets/tools"/*.ts "$CONFIG_DIR/tools/"
 
 echo "All files copied."
 
 if ls "$CONFIG_DIR/tools"/*.ts &>/dev/null 2>&1; then
+  if [ ! -f "$CONFIG_DIR/package.json" ]; then
+    cat > "$CONFIG_DIR/package.json" << 'EOF'
+{
+  "name": "opencode-tools",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@opencode-ai/plugin": "latest"
+  }
+}
+EOF
+  fi
   if command -v bun &>/dev/null; then
     cd "$CONFIG_DIR" && bun install
   elif command -v npm &>/dev/null; then

@@ -1,0 +1,10 @@
+{
+  "name": "pr-agent",
+  "version": "0.1.0",
+  "description": "GitHub PR creation agent for OpenCode build workflow: commits spec + implementation, pushes feature branch, creates draft PR.",
+  "type": "module",
+  "main": "src/index.ts",
+  "dependencies": {
+    "@opencode-ai/plugin": "latest"
+  }
+}

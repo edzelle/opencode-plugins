@@ -38,9 +38,28 @@ Load the tdd-workflow skill with `skill({name:'tdd-workflow'})`.
 - Execute the full ANALYZE -> RED -> GREEN -> REFACTOR cycle
 - If TDD fails (iteration limit, stagnation, regression), report what was completed and STOP.
 
+## Step 4: Create Pull Request (only on SUCCESS)
+
+Only run this step if TDD implementation succeeded (Status is SUCCESS).
+
+1. Present the completion summary to the user
+2. Ask: "Create a GitHub draft PR for this work?" using the `question` tool with Yes/No options
+3. If Yes, spawn @pr-agent with structured context:
+
+```
+Feature name: {feature name derived from spec filename}
+Spec path: {spec file path from Step 2 (if available)}
+Iterations: {N (if available)}
+Key decisions: {bullet points of spec decisions (if available)}
+```
+
+4. If No, report that the PR step was skipped and proceed to the final report.
+
+Proceed to the Completion Report below regardless of whether the PR step was taken.
+
 ## Completion Report
 
-Report a structured summary of both phases:
+Report a structured summary of all phases:
 
 ```
 ## Build Workflow Summary
@@ -54,4 +73,9 @@ Report a structured summary of both phases:
 - Tests written: {file list}
 - Files created/modified: {file list}
 - Remaining issues: {if any}
+
+### Pull Request
+- Status: CREATED | SKIPPED | FAILED
+- PR URL: {if created}
+- Branch: feat/{feature-name}
 ```

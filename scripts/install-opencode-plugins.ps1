@@ -36,12 +36,29 @@ $SkillDir = Join-Path $ConfigDir "skills\tdd-workflow"
 $null = New-Item -ItemType Directory -Force -Path $SkillDir
 Copy-Item -Force "$PluginDir\plugins\tdd-workflow\assets\skills\tdd-workflow\SKILL.md" (Join-Path $SkillDir "SKILL.md")
 
+Copy-Item -Force "$PluginDir\plugins\pr-agent\assets\agents\pr-agent.md" (Join-Path $ConfigDir "agents\")
+Copy-Item -Force "$PluginDir\plugins\pr-agent\assets\commands\pr.md" (Join-Path $ConfigDir "commands\")
+Copy-Item -Force "$PluginDir\plugins\pr-agent\assets\tools\*.ts" (Join-Path $ConfigDir "tools\")
+
 Copy-Item -Force "$PluginDir\plugins\tdd-workflow\assets\tools\*.ts" (Join-Path $ConfigDir "tools\")
 
 Write-Host "All files copied."
 
 $ToolFiles = Get-ChildItem (Join-Path $ConfigDir "tools\*.ts") -ErrorAction SilentlyContinue
 if ($ToolFiles) {
+    $PkgJson = Join-Path $ConfigDir "package.json"
+    if (-not (Test-Path $PkgJson)) {
+        @'
+{
+  "name": "opencode-tools",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@opencode-ai/plugin": "latest"
+  }
+}
+'@ | Set-Content -Path $PkgJson
+    }
     if (Get-Command bun -ErrorAction SilentlyContinue) {
         Push-Location $ConfigDir
         bun install
