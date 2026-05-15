@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>SentimentParser</RootNamespace>
+    <UserSecretsId>9e3d2b1a-5c7f-4a8e-b6d0-f1c2e3d4a5b6</UserSecretsId>
+  </PropertyGroup>
+
+</Project>

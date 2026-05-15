@@ -1,0 +1,98 @@
+@page "/"
+@inject HttpClient Http
+@inject NavigationManager Navigation
+
+<PageTitle>Sentiment Analyzer</PageTitle>
+
+<h1>Sentiment Analyzer</h1>
+
+<div class="sentiment-form">
+    <textarea
+        @bind="InputText"
+        @bind:event="oninput"
+        placeholder="Enter text to analyze..."
+        rows="4"
+        cols="50"
+        disabled="@IsLoading" />
+
+    <button
+        class="analyze-button"
+        disabled="@IsLoading"
+        @onclick="AnalyzeSentiment">
+        @(IsLoading ? "Analyzing..." : "Analyze Sentiment")
+    </button>
+</div>
+
+@if (!string.IsNullOrEmpty(ErrorMessage))
+{
+    <div class="error-message">@ErrorMessage</div>
+}
+
+@if (Score.HasValue)
+{
+    <div class="result" style="color: @ScoreColor">
+        <p>
+            Score: <strong>@Score.Value.ToString("F2")</strong>
+            — <strong>@ScoreLabel</strong>
+        </p>
+    </div>
+}
+
+@code {
+    private string InputText { get; set; } = string.Empty;
+    private bool IsLoading { get; set; }
+    private double? Score { get; set; }
+    private string? ErrorMessage { get; set; }
+    private string ScoreLabel => Score switch
+    {
+        >= 0.34 => "Positive",
+        <= -0.34 => "Negative",
+        _ => "Neutral"
+    };
+    private string ScoreColor => Score switch
+    {
+        >= 0.34 => "green",
+        <= -0.34 => "red",
+        _ => "gray"
+    };
+
+    private async Task AnalyzeSentiment()
+    {
+        IsLoading = true;
+        ErrorMessage = null;
+        Score = null;
+
+        try
+        {
+            var response = await Http.PostAsJsonAsync(Navigation.BaseUri + "api/sentiment", new { text = InputText });
+            if (response.IsSuccessStatusCode)
+            {
+                var result = await response.Content.ReadFromJsonAsync<SentimentResponse>();
+                if (result != null)
+                {
+                    Score = result.Score;
+                }
+            }
+            else
+            {
+                ErrorMessage = response.StatusCode switch
+                {
+                    System.Net.HttpStatusCode.BadRequest => "Invalid request",
+                    System.Net.HttpStatusCode.ServiceUnavailable => "Sentiment service is not configured",
+                    System.Net.HttpStatusCode.BadGateway => "Could not analyze sentiment, please try again",
+                    System.Net.HttpStatusCode.GatewayTimeout => "Sentiment service timed out, please try again",
+                    System.Net.HttpStatusCode.TooManyRequests => "Service is busy, please wait and try again",
+                    _ => "An unexpected error occurred. Please try again."
+                };
+            }
+        }
+        catch
+        {
+            ErrorMessage = "Could not analyze sentiment, please try again";
+        }
+        finally
+        {
+            IsLoading = false;
+        }
+    }
+}
