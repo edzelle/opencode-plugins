@@ -27,8 +27,41 @@ Spawn @spec-refiner with the feature request.
 - Otherwise pass the raw description; @spec-refiner will ask for a name
 - @spec-refiner writes the spec to a dated file in specs/
 - Wait for the spec file to be written
-- Note the full path of the written spec file
+- Note the full path of the written spec file, the key decisions, and the concise summary
 - If refinement fails, report failure and STOP.
+
+### Step 2a: Human Validation Loop
+
+Repeat until the user approves:
+
+1. Read the written spec file to get its Summary section
+2. Present to the user:
+   ```
+   Specification written to: {spec file path}
+
+   Summary: {one-paragraph summary from spec-refiner}
+
+   Key decisions: {bullet points}
+   ```
+3. Ask using the `question` tool:
+   - Question: "Does this specification look correct?"
+   - Options: ["Yes, looks good — proceed to implementation", "No, I'd like changes"]
+   - Enable custom answer so the user can type free-form feedback
+
+4. If the user chose "Yes, looks good — proceed to implementation" (or similar affirmative):
+   - Exit the loop
+   - Proceed to Step 3
+
+5. If the user chose "No, I'd like changes" or typed custom feedback:
+   - Capture their feedback (from the custom answer or follow-up chat)
+   - Re-spawn @spec-refiner with the re-refinement format:
+     ```
+     Previous spec: {spec file path}
+     Summary: {concise one-paragraph summary}
+     User revision request: {user feedback}
+     ```
+   - Wait for the updated spec (same filename, rewritten in place)
+   - Loop back to step 1
 
 ## Step 3: TDD Implementation
 
